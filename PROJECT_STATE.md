@@ -20,7 +20,7 @@ Read this first in every new session. Update it at the end of every session.
 - CI workflow written but not yet run on GitHub (no remote)
 
 ## Decisions waiting on the owner
-1. Naming: an unrelated product and PyPI package already use "OrgX" (ADR-0007).
+1. Naming: owner chose to keep OrgX for now (ADR-0007); revisit before first PyPI release.
 2. Pydantic as the single mandatory dependency (ADR-0002) - accepted provisionally.
 3. Where to host the repository (private GitHub repo suggested).
 4. CVs were not provided to the audit; professional background is taken from the brief.

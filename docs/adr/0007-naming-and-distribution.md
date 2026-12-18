@@ -1,6 +1,6 @@
 # ADR-0007: Distribution name and the "OrgX" naming risk
 
-- Status: Proposed, needs owner decision (2026-12-18)
+- Status: Accepted for now (owner decision 2026-12-18): keep OrgX; revisit before the first public release
 - Context: PyPI `orgx` belongs to an unrelated project ("Python client for the OrgX v1
   API", homepage useorgx.com, import package `orgx_client`). There is therefore an
   existing product called OrgX.
