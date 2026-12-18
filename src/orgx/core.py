@@ -95,9 +95,7 @@ class DecisionRecord:
     recommendations: list[str]
     limitations: list[str]
     status: str = "draft"
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     methodology: str = "transparent-baseline-v0"
 
     def to_dict(self) -> dict[str, Any]:

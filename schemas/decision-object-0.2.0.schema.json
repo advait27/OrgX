@@ -1,0 +1,2170 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "description": "A person, AI agent or deterministic system that performs an act.",
+      "properties": {
+        "actor_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "display_name": {
+          "default": "",
+          "title": "Display Name",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ActorKind"
+        },
+        "role": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor_id",
+        "kind",
+        "role"
+      ],
+      "title": "Actor",
+      "type": "object"
+    },
+    "ActorKind": {
+      "description": "The kind of actor. Only ``human`` actors may approve consequential decisions.",
+      "enum": [
+        "human",
+        "agent",
+        "system"
+      ],
+      "title": "ActorKind",
+      "type": "string"
+    },
+    "AnalysisResult": {
+      "additionalProperties": false,
+      "description": "The output of an analytical method.\n\n``mode == computed`` means deterministic code ran on the recorded inputs and produced\n``outputs``. ``mode == proposed`` means the analysis is specified but was not run, and\n``outputs`` must be empty.",
+      "properties": {
+        "analysis_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "executed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executed At"
+        },
+        "executed_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Actor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "implementation": {
+          "default": "",
+          "description": "Library/function and version used.",
+          "title": "Implementation",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "title": "Inputs",
+          "type": "object"
+        },
+        "inputs_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs Sha256"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "method_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Method Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/ExecutionMode"
+        },
+        "outputs": {
+          "additionalProperties": true,
+          "title": "Outputs",
+          "type": "object"
+        },
+        "summary": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "method_id",
+        "mode",
+        "summary"
+      ],
+      "title": "AnalysisResult",
+      "type": "object"
+    },
+    "ApprovalOutcome": {
+      "description": "The approver's verdict.",
+      "enum": [
+        "granted",
+        "denied",
+        "changes_requested"
+      ],
+      "title": "ApprovalOutcome",
+      "type": "string"
+    },
+    "ApprovalRecord": {
+      "additionalProperties": false,
+      "description": "A human verdict on a recommendation or a proposed action (authorisation binding).",
+      "properties": {
+        "approval_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Approval Id",
+          "type": "string"
+        },
+        "approver": {
+          "$ref": "#/$defs/Actor"
+        },
+        "conditions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "decided_at": {
+          "format": "date-time",
+          "title": "Decided At",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/ApprovalOutcome"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Id"
+        },
+        "subject_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Subject Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approval_id",
+        "subject_id",
+        "outcome",
+        "approver",
+        "decided_at"
+      ],
+      "title": "ApprovalRecord",
+      "type": "object"
+    },
+    "ApprovalRequirement": {
+      "additionalProperties": false,
+      "description": "A human approval that must be obtained before something may proceed.",
+      "properties": {
+        "reason": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "required_role": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Required Role",
+          "type": "string"
+        },
+        "requirement_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Recommendation or action that needs approval.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Subject Id",
+          "type": "string"
+        },
+        "tier": {
+          "$ref": "#/$defs/RiskTier"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "subject_id",
+        "required_role",
+        "reason",
+        "tier"
+      ],
+      "title": "ApprovalRequirement",
+      "type": "object"
+    },
+    "Assumption": {
+      "additionalProperties": false,
+      "description": "A proposition used in analysis but not established as fact.",
+      "properties": {
+        "assumption_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Assumption Id",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/AssumptionStatus",
+          "default": "open"
+        }
+      },
+      "required": [
+        "assumption_id",
+        "statement"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "AssumptionStatus": {
+      "description": "Lifecycle of an assumption.",
+      "enum": [
+        "open",
+        "validated",
+        "invalidated"
+      ],
+      "title": "AssumptionStatus",
+      "type": "string"
+    },
+    "BusinessProcess": {
+      "additionalProperties": false,
+      "description": "A business process, optionally pinned to a version (see process-version evidence).",
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "process_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Process Id",
+          "type": "string"
+        },
+        "version": {
+          "default": "",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "process_id",
+        "name"
+      ],
+      "title": "BusinessProcess",
+      "type": "object"
+    },
+    "Capability": {
+      "additionalProperties": false,
+      "description": "An organisational capability, with a self-assessed maturity on a 1-5 scale.",
+      "properties": {
+        "capability_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Capability Id",
+          "type": "string"
+        },
+        "maturity": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maturity"
+        },
+        "name": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "capability_id",
+        "name"
+      ],
+      "title": "Capability",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "description": "A proposition with explicit links to supporting and contradicting evidence.",
+      "properties": {
+        "claim_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "contradicting_evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Contradicting Evidence Ids",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/ClaimKind"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/VerificationStatus",
+          "default": "unverified"
+        },
+        "supporting_evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Supporting Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "claim_id",
+        "statement",
+        "kind"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "ClaimKind": {
+      "description": "Whether a claim reports an observation or draws an inference.",
+      "enum": [
+        "fact",
+        "interpretation"
+      ],
+      "title": "ClaimKind",
+      "type": "string"
+    },
+    "Constraint": {
+      "additionalProperties": false,
+      "description": "A restriction on acceptable options.",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/ConstraintCategory",
+          "default": "other"
+        },
+        "constraint_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ConstraintKind",
+          "default": "hard"
+        },
+        "source": {
+          "default": "",
+          "title": "Source",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "statement"
+      ],
+      "title": "Constraint",
+      "type": "object"
+    },
+    "ConstraintCategory": {
+      "description": "Broad category used for governance routing.",
+      "enum": [
+        "safety",
+        "legal",
+        "regulatory",
+        "privacy",
+        "budget",
+        "capacity",
+        "policy",
+        "technical",
+        "other"
+      ],
+      "title": "ConstraintCategory",
+      "type": "string"
+    },
+    "ConstraintKind": {
+      "description": "Hard constraints must hold; soft constraints are preferences that may be traded off.",
+      "enum": [
+        "hard",
+        "soft"
+      ],
+      "title": "ConstraintKind",
+      "type": "string"
+    },
+    "Criterion": {
+      "additionalProperties": false,
+      "description": "A decision criterion with weight and direction.",
+      "properties": {
+        "criterion_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "name": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "objective_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objective Id"
+        },
+        "unit": {
+          "default": "",
+          "title": "Unit",
+          "type": "string"
+        },
+        "weight": {
+          "exclusiveMinimum": 0.0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "name",
+        "direction",
+        "weight"
+      ],
+      "title": "Criterion",
+      "type": "object"
+    },
+    "CriterionScore": {
+      "additionalProperties": false,
+      "description": "The value of one option on one criterion, with its basis and provenance.",
+      "properties": {
+        "analysis_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analysis Id"
+        },
+        "assumption_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Assumption Ids",
+          "type": "array"
+        },
+        "basis": {
+          "$ref": "#/$defs/ScoreBasis"
+        },
+        "criterion_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "value",
+        "basis"
+      ],
+      "title": "CriterionScore",
+      "type": "object"
+    },
+    "DecisionStatus": {
+      "description": "Lifecycle status of a decision. See :mod:`orgx.decision.lifecycle` for transitions.",
+      "enum": [
+        "draft",
+        "framed",
+        "analysed",
+        "recommended",
+        "approved",
+        "rejected",
+        "executing",
+        "executed",
+        "evaluated",
+        "withdrawn"
+      ],
+      "title": "DecisionStatus",
+      "type": "string"
+    },
+    "Direction": {
+      "description": "Whether larger or smaller values of a measure are better.",
+      "enum": [
+        "maximise",
+        "minimise"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "Effect": {
+      "description": "Effect signature of an action.",
+      "enum": [
+        "read",
+        "write",
+        "external",
+        "irreversible"
+      ],
+      "title": "Effect",
+      "type": "string"
+    },
+    "EvaluationResult": {
+      "additionalProperties": false,
+      "description": "A structured evaluation of the decision or of its outcomes.",
+      "properties": {
+        "evaluated_at": {
+          "format": "date-time",
+          "title": "Evaluated At",
+          "type": "string"
+        },
+        "evaluated_by": {
+          "$ref": "#/$defs/Actor"
+        },
+        "evaluation_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Evaluation Id",
+          "type": "string"
+        },
+        "method": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "metric": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Metric",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "evaluation_id",
+        "metric",
+        "value",
+        "method",
+        "evaluated_at",
+        "evaluated_by"
+      ],
+      "title": "EvaluationResult",
+      "type": "object"
+    },
+    "EvidenceKind": {
+      "description": "Source typing: what kind of thing the evidence is.",
+      "enum": [
+        "dataset",
+        "query_result",
+        "document",
+        "system_record",
+        "interview",
+        "expert_judgement",
+        "literature",
+        "computation"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "EvidenceRecord": {
+      "additionalProperties": false,
+      "description": "A registered piece of evidence and its provenance.\n\n``process_version`` and ``observation_version`` bind evidence to the version of the\nprocess it describes and to the version of the measurement that produced it, so that a\nchange to either can be detected rather than silently mixed.",
+      "properties": {
+        "content_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Sha256"
+        },
+        "derived_from": {
+          "default": [],
+          "description": "Derivation edges: evidence this record was computed from.",
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Derived From",
+          "type": "array"
+        },
+        "evidence_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "observation_version": {
+          "default": "",
+          "title": "Observation Version",
+          "type": "string"
+        },
+        "observed_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed From"
+        },
+        "observed_to": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed To"
+        },
+        "process_version": {
+          "default": "",
+          "title": "Process Version",
+          "type": "string"
+        },
+        "registered_at": {
+          "format": "date-time",
+          "title": "Registered At",
+          "type": "string"
+        },
+        "registered_by": {
+          "$ref": "#/$defs/Actor"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity",
+          "default": "internal"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "title": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "verifications": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Verification"
+          },
+          "title": "Verifications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "title",
+        "kind",
+        "source",
+        "registered_by",
+        "registered_at"
+      ],
+      "title": "EvidenceRecord",
+      "type": "object"
+    },
+    "ExecutionMode": {
+      "description": "Whether an analysis was actually run or is only proposed.",
+      "enum": [
+        "computed",
+        "proposed"
+      ],
+      "title": "ExecutionMode",
+      "type": "string"
+    },
+    "ExecutionRecord": {
+      "additionalProperties": false,
+      "description": "An action taken (or attempted) in a connected system.",
+      "properties": {
+        "action": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "authorised_by_approval_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Authorised By Approval Id"
+        },
+        "capability": {
+          "description": "Tool or permission used, e.g. 'ticketing.create'.",
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Capability",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/Effect"
+        },
+        "execution_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "output_evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Output Evidence Ids",
+          "type": "array"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "status": {
+          "$ref": "#/$defs/ExecutionStatus"
+        }
+      },
+      "required": [
+        "execution_id",
+        "action",
+        "effect",
+        "actor",
+        "capability",
+        "status"
+      ],
+      "title": "ExecutionRecord",
+      "type": "object"
+    },
+    "ExecutionStatus": {
+      "description": "Status of an executed or attempted action.",
+      "enum": [
+        "planned",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "title": "ExecutionStatus",
+      "type": "string"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "description": "A testable proposition, optionally a child of another hypothesis.",
+      "properties": {
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "hypothesis_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/HypothesisStatus",
+          "default": "proposed"
+        },
+        "test_plan": {
+          "default": "",
+          "title": "Test Plan",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "statement"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "HypothesisStatus": {
+      "description": "Lifecycle of a hypothesis.",
+      "enum": [
+        "proposed",
+        "testing",
+        "supported",
+        "refuted",
+        "inconclusive"
+      ],
+      "title": "HypothesisStatus",
+      "type": "string"
+    },
+    "InformationGap": {
+      "additionalProperties": false,
+      "description": "Information that is missing and would change or strengthen the analysis.",
+      "properties": {
+        "affects": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Affects",
+          "type": "array"
+        },
+        "description": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "gap_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Gap Id",
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/$defs/RiskLevel",
+          "default": "medium"
+        },
+        "suggested_source": {
+          "default": "",
+          "title": "Suggested Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gap_id",
+        "description"
+      ],
+      "title": "InformationGap",
+      "type": "object"
+    },
+    "KPI": {
+      "additionalProperties": false,
+      "description": "A measurable indicator with an explicit unit and direction.",
+      "properties": {
+        "definition": {
+          "default": "",
+          "title": "Definition",
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "kpi_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Kpi Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kpi_id",
+        "name",
+        "unit",
+        "direction"
+      ],
+      "title": "KPI",
+      "type": "object"
+    },
+    "LifecycleEvent": {
+      "additionalProperties": false,
+      "description": "A recorded status transition.",
+      "properties": {
+        "actor": {
+          "$ref": "#/$defs/Actor"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "from_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "to_status": {
+          "$ref": "#/$defs/DecisionStatus"
+        }
+      },
+      "required": [
+        "from_status",
+        "to_status",
+        "actor",
+        "at"
+      ],
+      "title": "LifecycleEvent",
+      "type": "object"
+    },
+    "MethodSelection": {
+      "additionalProperties": false,
+      "description": "The analytical method chosen for the decision and why.",
+      "properties": {
+        "alternatives_considered": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Alternatives Considered",
+          "type": "array"
+        },
+        "implemented_in_orgx": {
+          "title": "Implemented In Orgx",
+          "type": "boolean"
+        },
+        "method_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Method Id",
+          "type": "string"
+        },
+        "missing_inputs": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Inputs",
+          "type": "array"
+        },
+        "rationale": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method_id",
+        "rationale",
+        "implemented_in_orgx"
+      ],
+      "title": "MethodSelection",
+      "type": "object"
+    },
+    "Objective": {
+      "additionalProperties": false,
+      "description": "A business objective. Measurable only when it names a KPI, baseline and target.",
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline"
+        },
+        "kpi": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KPI"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "objective_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "priority": {
+          "default": 1,
+          "description": "1 = highest priority",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "objective_id",
+        "statement"
+      ],
+      "title": "Objective",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "description": "An alternative course of action. An option is never itself a decision.",
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "is_status_quo": {
+          "default": false,
+          "title": "Is Status Quo",
+          "type": "boolean"
+        },
+        "option_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Option Id",
+          "type": "string"
+        },
+        "reversibility": {
+          "$ref": "#/$defs/Reversibility",
+          "default": "reversible"
+        },
+        "risk_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Risk Ids",
+          "type": "array"
+        },
+        "scores": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CriterionScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "violates_constraint_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Violates Constraint Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "option_id",
+        "title"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Organisation": {
+      "additionalProperties": false,
+      "description": "The organisational context in which a decision is made.",
+      "properties": {
+        "capabilities": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "organisation_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Organisation Id",
+          "type": "string"
+        },
+        "processes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BusinessProcess"
+          },
+          "title": "Processes",
+          "type": "array"
+        },
+        "sector": {
+          "default": "",
+          "title": "Sector",
+          "type": "string"
+        },
+        "strategic_priorities": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Strategic Priorities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "organisation_id",
+        "name"
+      ],
+      "title": "Organisation",
+      "type": "object"
+    },
+    "OutcomeObservation": {
+      "additionalProperties": false,
+      "description": "An observed value for a success criterion after implementation.",
+      "properties": {
+        "evidence_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "observation_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "success_criterion_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Success Criterion Id",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "observation_id",
+        "success_criterion_id",
+        "value",
+        "observed_at",
+        "evidence_id"
+      ],
+      "title": "OutcomeObservation",
+      "type": "object"
+    },
+    "ProblemStatement": {
+      "additionalProperties": false,
+      "description": "The organisational problem and the decision it calls for.",
+      "properties": {
+        "decision_owner": {
+          "default": "",
+          "title": "Decision Owner",
+          "type": "string"
+        },
+        "decision_question": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Decision Question",
+          "type": "string"
+        },
+        "horizon": {
+          "default": "",
+          "title": "Horizon",
+          "type": "string"
+        },
+        "problem_type": {
+          "default": "",
+          "description": "Problem profile key used by method selection, if known.",
+          "title": "Problem Type",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "statement",
+        "decision_question"
+      ],
+      "title": "ProblemStatement",
+      "type": "object"
+    },
+    "Recommendation": {
+      "additionalProperties": false,
+      "description": "Advice to choose an option. A recommendation is never an approval.",
+      "properties": {
+        "analysis_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Analysis Ids",
+          "type": "array"
+        },
+        "authored_at": {
+          "format": "date-time",
+          "title": "Authored At",
+          "type": "string"
+        },
+        "authored_by": {
+          "$ref": "#/$defs/Actor"
+        },
+        "claim_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "conditions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "option_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Option Id",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "recommendation_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Recommendation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recommendation_id",
+        "option_id",
+        "rationale",
+        "authored_by",
+        "authored_at"
+      ],
+      "title": "Recommendation",
+      "type": "object"
+    },
+    "RequirementCategory": {
+      "description": "Category of a technical implementation requirement.",
+      "enum": [
+        "data",
+        "integration",
+        "computation",
+        "security",
+        "monitoring",
+        "governance"
+      ],
+      "title": "RequirementCategory",
+      "type": "string"
+    },
+    "Reversibility": {
+      "description": "How easily the consequences of an option can be undone.",
+      "enum": [
+        "reversible",
+        "costly_to_reverse",
+        "irreversible"
+      ],
+      "title": "Reversibility",
+      "type": "string"
+    },
+    "Risk": {
+      "additionalProperties": false,
+      "description": "A risk associated with the decision or with an option.",
+      "properties": {
+        "category": {
+          "default": "",
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "impact": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "likelihood": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "mitigation": {
+          "default": "",
+          "title": "Mitigation",
+          "type": "string"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "risk_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Risk Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk_id",
+        "description",
+        "likelihood",
+        "impact"
+      ],
+      "title": "Risk",
+      "type": "object"
+    },
+    "RiskLevel": {
+      "description": "Ordinal likelihood or impact level.",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    },
+    "RiskTier": {
+      "description": "Governance tier assigned to a decision; drives approval requirements.",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "RiskTier",
+      "type": "string"
+    },
+    "ScoreBasis": {
+      "description": "Where a criterion score came from. Keeps computed values apart from judgement.",
+      "enum": [
+        "computed",
+        "evidence",
+        "expert_judgement",
+        "assumed"
+      ],
+      "title": "ScoreBasis",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "description": "Data classification used for minimisation and access decisions.",
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "personal"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "description": "Where evidence came from: system, locator, version and retrieval time.",
+      "properties": {
+        "locator": {
+          "description": "URI, path, table name or document identifier.",
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved At"
+        },
+        "system": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "System",
+          "type": "string"
+        },
+        "version": {
+          "default": "",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "locator"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "Stakeholder": {
+      "additionalProperties": false,
+      "description": "A person or group affected by, or with authority over, a decision.",
+      "properties": {
+        "influence": {
+          "default": 3,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Influence",
+          "type": "integer"
+        },
+        "interests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Interests",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/StakeholderRole"
+        },
+        "stakeholder_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Stakeholder Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stakeholder_id",
+        "name",
+        "role"
+      ],
+      "title": "Stakeholder",
+      "type": "object"
+    },
+    "StakeholderRole": {
+      "description": "RACI-style role of a stakeholder with respect to a decision.",
+      "enum": [
+        "responsible",
+        "accountable",
+        "consulted",
+        "informed"
+      ],
+      "title": "StakeholderRole",
+      "type": "string"
+    },
+    "SuccessCriterion": {
+      "additionalProperties": false,
+      "description": "A measurable condition for judging whether the decision worked.",
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline"
+        },
+        "criterion_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "measurement_method": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Measurement Method",
+          "type": "string"
+        },
+        "metric": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Metric",
+          "type": "string"
+        },
+        "objective_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "number"
+        },
+        "window": {
+          "default": "",
+          "title": "Window",
+          "type": "string"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "objective_id",
+        "metric",
+        "direction",
+        "target",
+        "measurement_method"
+      ],
+      "title": "SuccessCriterion",
+      "type": "object"
+    },
+    "TechnicalRequirement": {
+      "additionalProperties": false,
+      "description": "A requirement for implementing the decision or the analysis behind it.",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/RequirementCategory"
+        },
+        "derived_from": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Derived From",
+          "type": "array"
+        },
+        "requirement_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "default": "proposed",
+          "enum": [
+            "proposed",
+            "accepted",
+            "implemented"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "category",
+        "statement"
+      ],
+      "title": "TechnicalRequirement",
+      "type": "object"
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "description": "A record of one verification check.",
+      "properties": {
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "checked_by": {
+          "$ref": "#/$defs/Actor"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "method": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/VerificationStatus"
+        }
+      },
+      "required": [
+        "status",
+        "method",
+        "checked_at",
+        "checked_by"
+      ],
+      "title": "Verification",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "description": "Outcome of verifying a piece of evidence or a claim.\n\n``verified`` means a named, deterministic check passed (for example a content hash or a\nrecomputation). It never means the source is true in the world.",
+      "enum": [
+        "unverified",
+        "verified",
+        "conflicting",
+        "refuted"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://orgx.dev/schemas/decision-object/0.2.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The canonical, versioned OrgX decision record.",
+  "properties": {
+    "analyses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AnalysisResult"
+      },
+      "title": "Analyses",
+      "type": "array"
+    },
+    "approval_requirements": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ApprovalRequirement"
+      },
+      "title": "Approval Requirements",
+      "type": "array"
+    },
+    "approvals": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ApprovalRecord"
+      },
+      "title": "Approvals",
+      "type": "array"
+    },
+    "assumptions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "claims": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "constraints": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Constraint"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "criteria": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Criterion"
+      },
+      "title": "Criteria",
+      "type": "array"
+    },
+    "decision_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "evaluations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EvaluationResult"
+      },
+      "title": "Evaluations",
+      "type": "array"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EvidenceRecord"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "executions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ExecutionRecord"
+      },
+      "title": "Executions",
+      "type": "array"
+    },
+    "history": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/LifecycleEvent"
+      },
+      "title": "History",
+      "type": "array"
+    },
+    "hypotheses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Hypothesis"
+      },
+      "title": "Hypotheses",
+      "type": "array"
+    },
+    "information_gaps": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/InformationGap"
+      },
+      "title": "Information Gaps",
+      "type": "array"
+    },
+    "method": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MethodSelection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "objectives": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Objective"
+      },
+      "title": "Objectives",
+      "type": "array"
+    },
+    "options": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Option"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "organisation": {
+      "$ref": "#/$defs/Organisation"
+    },
+    "outcomes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/OutcomeObservation"
+      },
+      "title": "Outcomes",
+      "type": "array"
+    },
+    "problem": {
+      "$ref": "#/$defs/ProblemStatement"
+    },
+    "recommendations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Recommendation"
+      },
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "revision": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "risk_tier": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RiskTier"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "risks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Risk"
+      },
+      "title": "Risks",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.2.0",
+      "default": "0.2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stakeholders": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Stakeholder"
+      },
+      "title": "Stakeholders",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/DecisionStatus",
+      "default": "draft"
+    },
+    "success_criteria": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SuccessCriterion"
+      },
+      "title": "Success Criteria",
+      "type": "array"
+    },
+    "technical_requirements": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TechnicalRequirement"
+      },
+      "title": "Technical Requirements",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decision_id",
+    "created_at",
+    "organisation",
+    "problem"
+  ],
+  "title": "DecisionObject",
+  "type": "object"
+}
