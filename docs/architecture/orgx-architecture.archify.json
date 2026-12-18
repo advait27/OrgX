@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "OrgX: from organisational problem to governed decision record",
+    "locale": "en",
+    "output": "docs/assets/orgx-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/advait27/orgx",
+      "provider": "github",
+      "revision": "a9203018d5a095d69be43645816651f8fc03d811"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "leader",
+      "type": "frontend",
+      "icon": "person",
+      "label": "Business leader",
+      "sublabel": "States the problem"
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "icon": "ai",
+      "label": "Agent + OrgX skill",
+      "sublabel": "Drafts brief, options",
+      "sources": [
+        {
+          "path": "skills/orgx-intelligence/SKILL.md",
+          "line": 6
+        }
+      ],
+      "detail": "The agent does language work: eliciting the DecisionBrief and proposing options. It must not report results the library did not compute."
+    },
+    {
+      "id": "workflows",
+      "type": "backend",
+      "label": "Workflows",
+      "sublabel": "frame, analyse, recommend",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/orgx/workflows/business_to_technology.py",
+          "line": 129,
+          "label": "frame"
+        },
+        {
+          "path": "src/orgx/workflows/business_to_technology.py",
+          "line": 255,
+          "label": "run_mcda"
+        },
+        {
+          "path": "src/orgx/workflows/business_to_technology.py",
+          "line": 401,
+          "label": "apply_governance"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "backend",
+      "icon": "doc",
+      "label": "Evidence engine",
+      "sublabel": "Provenance, hashes, gaps",
+      "sources": [
+        {
+          "path": "src/orgx/evidence/registry.py",
+          "line": 31
+        },
+        {
+          "path": "src/orgx/evidence/sufficiency.py",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "id": "methods",
+      "type": "backend",
+      "icon": "chart",
+      "label": "Management science",
+      "sublabel": "Select + compute methods",
+      "detail": "Catalogue of 11 methods; MCDA, weight sensitivity, M/M/c queueing, Monte Carlo and LP are implemented. Others are catalogued only and can only be proposed.",
+      "sources": [
+        {
+          "path": "src/orgx/methods/catalogue.py",
+          "line": 47
+        },
+        {
+          "path": "src/orgx/methods/selection.py",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "type": "security",
+      "label": "Governance",
+      "sublabel": "Risk tier, approvals, audit",
+      "sources": [
+        {
+          "path": "src/orgx/governance/policy.py",
+          "line": 35
+        },
+        {
+          "path": "src/orgx/governance/approvals.py",
+          "line": 18
+        },
+        {
+          "path": "src/orgx/governance/audit.py",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "type": "backend",
+      "icon": "sync",
+      "label": "Decision lifecycle",
+      "sublabel": "Guarded transitions",
+      "sources": [
+        {
+          "path": "src/orgx/decision/lifecycle.py",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "database",
+      "label": "Decision Object",
+      "sublabel": "Schema 0.2.0, immutable",
+      "emphasis": true,
+      "detail": "Every step returns a new revision that is re-validated: references resolve, approvals are human-only, side effects need a granted approval, proposed analyses carry no results.",
+      "sources": [
+        {
+          "path": "src/orgx/domain/decision.py",
+          "line": 369
+        },
+        {
+          "path": "src/orgx/domain/decision.py",
+          "line": 418,
+          "label": "invariants"
+        }
+      ]
+    },
+    {
+      "id": "scipy",
+      "type": "external",
+      "label": "SciPy / HiGHS",
+      "sublabel": "Optional solver extra",
+      "sources": [
+        {
+          "path": "src/orgx/methods/optimisation.py",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "id": "approver",
+      "type": "external",
+      "icon": "person",
+      "label": "Human approver",
+      "sublabel": "Holds required role"
+    },
+    {
+      "id": "record",
+      "type": "frontend",
+      "icon": "doc",
+      "label": "Decision record",
+      "sublabel": "COMPUTED vs PROPOSED",
+      "sources": [
+        {
+          "path": "src/orgx/workflows/report.py",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "veritas",
+      "type": "external",
+      "label": "Veritas (planned)",
+      "sublabel": "Verified data findings"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "orgx library: provider-neutral core",
+      "wraps": [
+        "workflows",
+        "evidence",
+        "methods",
+        "governance",
+        "lifecycle",
+        "domain"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "leader",
+      "to": "agent",
+      "label": "Problem in prose"
+    },
+    {
+      "id": "c2",
+      "from": "agent",
+      "to": "workflows",
+      "label": "DecisionBrief",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c3",
+      "from": "workflows",
+      "to": "evidence",
+      "label": "Register evidence"
+    },
+    {
+      "id": "c4",
+      "from": "workflows",
+      "to": "methods",
+      "label": "Select + compute"
+    },
+    {
+      "id": "c5",
+      "from": "methods",
+      "to": "scipy",
+      "label": "LP / MILP",
+      "variant": "dashed"
+    },
+    {
+      "id": "c6",
+      "from": "workflows",
+      "to": "governance",
+      "label": "Tier + approvals"
+    },
+    {
+      "id": "c7",
+      "from": "workflows",
+      "to": "domain",
+      "label": "New revision",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c8",
+      "from": "lifecycle",
+      "to": "domain",
+      "label": "Status change"
+    },
+    {
+      "id": "c9",
+      "from": "governance",
+      "to": "approver",
+      "label": "Approval request",
+      "variant": "security"
+    },
+    {
+      "id": "c10",
+      "from": "approver",
+      "to": "lifecycle",
+      "label": "Approves (human only)",
+      "variant": "security",
+      "detail": "The lifecycle refuses 'approved' until every approval requirement on a recommendation is met by a human holding the role.",
+      "citations": [
+        {
+          "path": "src/orgx/decision/lifecycle.py",
+          "line": 73
+        },
+        {
+          "path": "src/orgx/domain/decision.py",
+          "line": 244,
+          "label": "human only"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "from": "domain",
+      "to": "record",
+      "label": "Render"
+    },
+    {
+      "id": "c12",
+      "from": "record",
+      "to": "leader",
+      "label": "Review"
+    },
+    {
+      "id": "c13",
+      "from": "veritas",
+      "to": "evidence",
+      "label": "Findings (planned)",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Guards",
+      "items": [
+        "Recommendations never become approvals automatically.",
+        "Side-effecting actions need an approval naming them."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Computed vs proposed",
+      "items": [
+        "Computed analyses record implementation, executor and an inputs hash.",
+        "Catalogued-only methods are proposed and carry no results."
+      ]
+    }
+  ]
+}

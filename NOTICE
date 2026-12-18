@@ -2,3 +2,8 @@ OrgX - Organisational Intelligence Engineering
 Copyright 2026 OrgX Contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+docs/assets/orgx-architecture.svg and docs/assets/orgx-architecture.html were generated
+with Archify (https://github.com/tt-a1i/archify), licensed under the Apache License,
+Version 2.0. These generated files embed Archify viewer code and fonts licensed under the
+SIL Open Font License, Version 1.1; the corresponding notices are included in the files.

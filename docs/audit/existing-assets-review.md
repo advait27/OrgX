@@ -4,9 +4,8 @@
 - Sources: public GitHub repositories under `advait27` (shallow clones of the default
   branch on this date), the local copy of Veritas (same commit, `b880bdf`), and the papers
   in `advait27/AI-Research`.
-- Not available to this review: the two CVs and any private repositories. MLOpter
-  (`opter`), FinFeatures (`finfeatures`) and FraudGuard could not be cloned anonymously
-  (private or renamed); they are listed as **not reviewed**.
+- MLOpter, FinFeatures and FraudGuard were not publicly available at review time and are
+  listed as **not reviewed**.
 
 ## 1. Summary recommendation
 
@@ -21,7 +20,7 @@
 | FDE systems-engineering paper | Preprint (Zenodo DOI) | n/a | **Reference** for the lifecycle and verification-gap framing | Informs RQ1 and the technology-to-business direction |
 | Finance AutoML (`finautoml`) | MIT with placeholder copyright ("YYYY Your Name") | not run | **Leave independent** | Fix licence placeholder before any reuse |
 | ESGProfiler | none | not run | **Leave independent** | Commits include `build/`, `dist/`, `__pycache__/` |
-| FinFeatures, FraudGuard, MLOpter | unknown | not reviewed | Review when access is available | |
+| FinFeatures, FraudGuard, MLOpter | unknown | not reviewed | Review when available | |
 
 Reasons for not merging repositories into OrgX: each has its own identity, licence,
 dependency stack (EADIP: FastAPI, LiteLLM, Postgres; Veritas: DuckDB, MCP, statsmodels;

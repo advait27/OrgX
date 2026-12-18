@@ -95,3 +95,10 @@ files = ["src", "tests"]
 [[tool.mypy.overrides]]
 module = ["scipy", "scipy.*"]
 ignore_missing_imports = true
+
+# NumPy >= 2.3 ships stubs using Python 3.12 `type` statements, which mypy cannot parse
+# when targeting 3.10. NumPy is only used inside the optional LP/MILP adapter.
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true

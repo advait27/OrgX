@@ -8,6 +8,40 @@ and measurable outcomes in one governed record, the **Decision Object**.
 > research constructs are provisional. No research claim has been validated; see
 > [`research/CLAIMS_REGISTER.md`](research/CLAIMS_REGISTER.md).
 
+## Architecture
+
+![OrgX architecture: a business leader frames a problem, workflows drive the evidence
+engine, management-science methods and governance around one Decision Object, and a
+human approver signs off before any execution](docs/assets/orgx-architecture.svg)
+
+*Diagram generated with [Archify](https://github.com/tt-a1i/archify) from
+[`docs/architecture/orgx-architecture.archify.json`](docs/architecture/orgx-architecture.archify.json),
+with each component tied to source files in this repository. An interactive version is in
+[`docs/assets/orgx-architecture.html`](docs/assets/orgx-architecture.html) (download and
+open locally).*
+
+How a decision flows through the library:
+
+1. **Frame.** A business leader (directly or through an agent using the
+   `orgx-intelligence` skill) states the problem, objectives, constraints and options.
+2. **Workflows** (`orgx.workflows`) orchestrate the steps and write everything into a
+   single, immutable, versioned **Decision Object** (`orgx.domain`).
+3. **Evidence engine** (`orgx.evidence`) registers sources with provenance and SHA-256
+   fingerprints, tracks derivation lineage, and flags missing or insufficient evidence.
+4. **Management science** (`orgx.methods`) selects a method from the catalogue and runs
+   deterministic computations (MCDA, sensitivity, queueing, Monte Carlo, LP/MILP through
+   the optional SciPy/HiGHS extra). Anything not computed is recorded as *proposed*.
+5. **Decision lifecycle** (`orgx.decision`) moves the record through guarded states.
+6. **Governance** (`orgx.governance`) assigns a risk tier, derives the approvals needed,
+   accepts approvals only from humans with the right role, and keeps a hash-chained audit
+   log. No side-effecting execution is allowed without a matching approval.
+7. **Decision record.** The workflow renders a Markdown record that tags every result as
+   `[COMPUTED]` or `[PROPOSED]` for the human approver.
+
+Veritas integration (recomputation-based evidence verification) is planned and not yet
+implemented. More detail: [`docs/architecture/overview.md`](docs/architecture/overview.md)
+and [`docs/architecture/domain-model.md`](docs/architecture/domain-model.md).
+
 ## What exists today
 
 | Area | Implemented and tested | Planned |
@@ -24,9 +58,12 @@ and measurable outcomes in one governed record, the **Decision Object**.
 
 ## Quick start
 
+Requires Python 3.10 or newer.
+
 ```bash
+git clone https://github.com/advait27/orgx.git && cd orgx
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]"          # add ,optimisation for the LP/MILP extra
 pytest
 python -m orgx.examples.airline_turnaround   # synthetic end-to-end decision record
 ```
@@ -58,6 +95,19 @@ success criteria, and list the human approvals required. It never approves itsel
 - `research/` - charter, evaluation plan, SLR protocol, benchmark design, claims register
 - `PROJECT_STATE.md` - current state and next steps (read first)
 
+## Using the agent skill
+
+`skills/orgx-intelligence/` is a self-contained agent skill (`SKILL.md` plus references,
+workflows, perspective prompts, helper scripts and templates). Copy the folder into your
+agent's skills directory. It teaches the agent to build Decision Objects, keep computed and
+proposed work apart, and stop for human approval before any side effect.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Checks run in CI on Python 3.10 to 3.13:
+`ruff check`, `ruff format --check`, `mypy --strict`, `pytest` (coverage gate 85%), a
+package build and a strict MkDocs build.
+
 ## Related projects
 
 OrgX draws on, and is designed to integrate with, separate projects by the same founder:
@@ -68,4 +118,7 @@ process-version-aware evidence recovery. See
 
 ## Licence
 
-Apache-2.0. See `LICENSE` and `NOTICE`.
+Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The architecture diagram
+was produced with Archify (Apache-2.0). The exported files under `docs/assets/` embed
+Archify's viewer code and fonts (SIL Open Font License 1.1), with their licence notices
+carried inside the files.

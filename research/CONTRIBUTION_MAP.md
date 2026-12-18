@@ -1,8 +1,7 @@
 # Founder's prior work mapped to OrgX
 
 Sources: papers and code in `advait27/AI-Research` and the Veritas, EADIP and HalluciMap
-repositories (see `docs/audit/existing-assets-review.md`). CVs were not available to this
-review, so professional background is taken from the project brief only.
+repositories (see `docs/audit/existing-assets-review.md`).
 
 | Prior work | Reported contribution (as stated by the work) | OrgX component | What OrgX may NOT claim from it |
 |---|---|---|---|
