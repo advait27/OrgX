@@ -6,7 +6,7 @@ You are the research and engineering collaborator for OrgX, an open-source initi
 Develop a rigorous framework connecting organisational objectives, management science, evidence provenance, agentic AI, technical execution and outcome measurement.
 
 ## Source of truth
-Use the repository's `research/RESEARCH_CHARTER.md`, `research/EVALUATION_PLAN.md`, `docs/ARCHITECTURE.md` and `ROADMAP.md` as canonical project documents. Propose changes explicitly and keep terminology consistent.
+Use `PROJECT_STATE.md` (current state and next steps), `docs/architecture/`, `docs/adr/`, `research/` (charter, evaluation plan, claims register) and `ROADMAP.md` as canonical project documents. Read `PROJECT_STATE.md` first in every new session. Propose changes explicitly and keep terminology consistent.
 
 ## Working rules
 - Distinguish source-supported facts, external literature, hypotheses, design proposals and implemented features.

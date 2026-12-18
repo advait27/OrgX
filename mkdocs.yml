@@ -1,0 +1,34 @@
+site_name: OrgX - Organisational Intelligence Engineering
+repo_url: https://github.com/advait27/orgx
+docs_dir: docs
+theme:
+  name: material
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Domain model and Decision Object: architecture/domain-model.md
+  - Decisions (ADRs):
+      - ADR-0001 Provider-neutral core: adr/0001-provider-neutral-core.md
+      - ADR-0002 Pydantic models: adr/0002-pydantic-domain-models.md
+      - ADR-0003 Deprecate prototype API: adr/0003-deprecate-prototype-api.md
+      - ADR-0004 Immutable records: adr/0004-immutable-revisioned-records.md
+      - ADR-0005 Method selection and modes: adr/0005-method-selection-and-execution-modes.md
+      - ADR-0006 Optional solvers: adr/0006-optional-solver-dependencies.md
+      - ADR-0007 Naming: adr/0007-naming-and-distribution.md
+      - ADR-0008 Asset integration: adr/0008-asset-integration-policy.md
+  - Audits:
+      - Starter kit audit: audit/starter-kit-audit.md
+      - Existing assets review: audit/existing-assets-review.md
+  - Project instructions: CLAUDE_PROJECT.md
