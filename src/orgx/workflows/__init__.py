@@ -14,6 +14,19 @@ from orgx.workflows.business_to_technology import (
     run_mcda,
     set_option_scores,
 )
+from orgx.workflows.intake import (
+    BriefDraft,
+    BriefDrafter,
+    CallableBriefDrafter,
+    DrafterOutput,
+    SourceSpan,
+    StaticBriefDrafter,
+    draft_brief,
+    drafter_output_schema,
+    drafter_prompt,
+    frame_from_draft,
+    numbers_in_text,
+)
 from orgx.workflows.report import render_markdown
 from orgx.workflows.technology_to_business import (
     FindingKind,
@@ -24,19 +37,30 @@ from orgx.workflows.technology_to_business import (
 )
 
 __all__ = [
+    "BriefDraft",
+    "BriefDrafter",
+    "CallableBriefDrafter",
     "DecisionBrief",
+    "DrafterOutput",
     "EvidenceNeed",
     "FindingKind",
+    "SourceSpan",
+    "StaticBriefDrafter",
     "TechnicalFinding",
     "apply_governance",
     "attach_evidence",
     "attach_queueing",
     "choose_method",
     "derive_technical_requirements",
+    "draft_brief",
+    "drafter_output_schema",
+    "drafter_prompt",
     "finding_claim_id",
     "frame",
     "frame_finding",
+    "frame_from_draft",
     "interpret",
+    "numbers_in_text",
     "propose_analysis",
     "recommend",
     "render_markdown",

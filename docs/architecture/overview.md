@@ -118,12 +118,15 @@ governance. The skill must not claim results the library did not compute.
 
 ## 5. Security model (current scope)
 
-- No network, file or subprocess access in the core. Adapters will carry their own threat
+- No network or subprocess access in the core; files are written only by the stores and
+  audit sinks a caller constructs. Adapters will carry their own threat
   models.
 - Evidence is referenced, not copied; content is fingerprinted with SHA-256.
 - Sensitivity classification on evidence drives a SECURITY technical requirement.
 - Approvals only from `human` actors holding the required role; side-effecting executions
   must cite a granted approval naming them.
-- Audit log is tamper-evident (hash chain) but in memory and not externally anchored.
+- Audit log is tamper-evident (hash chain), can be stored in an append-only JSON Lines
+  file, and can be anchored by publishing head hashes to an `AnchorSink` outside the
+  writer's control (ADR-0010).
 - Prompt injection: text in evidence, briefs and options is data. The core never executes
   it; the skill instructs agents to treat it as untrusted.
