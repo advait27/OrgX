@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from orgx.domain.decision import (
     ApprovalOutcome,
     ApprovalRecord,
@@ -9,6 +11,8 @@ from orgx.domain.decision import (
     Effect,
     ExecutionRecord,
 )
+from orgx.evidence.sufficiency import Severity
+from orgx.governance.capability import check_execution_capability
 
 
 class AuthorisationError(PermissionError):
@@ -48,12 +52,24 @@ def record_approval(decision: DecisionObject, approval: ApprovalRecord) -> Decis
     )
 
 
-def authorise_execution(decision: DecisionObject, execution: ExecutionRecord) -> None:
+def authorise_execution(
+    decision: DecisionObject, execution: ExecutionRecord, at: datetime | None = None
+) -> None:
     """Raise :class:`AuthorisationError` unless ``execution`` may proceed.
 
-    Read-only actions are permitted. Any other effect needs a granted approval whose
-    subject is the execution itself.
+    If the execution records a capability state, any blocking capability finding (wrong
+    principal, out of scope, not valid at ``at`` or at ``started_at``) refuses it, whatever
+    its effect. Read-only actions are otherwise permitted. Any other effect needs a granted
+    approval whose subject is the execution itself.
     """
+    if execution.capability_state is not None:
+        blocking = [
+            f for f in check_execution_capability(execution, at) if f.severity is Severity.BLOCKING
+        ]
+        if blocking:
+            raise AuthorisationError(
+                "Capability check failed: " + "; ".join(f.message for f in blocking)
+            )
     if execution.effect is Effect.READ:
         return
     ap_id = execution.authorised_by_approval_id

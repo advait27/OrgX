@@ -398,6 +398,97 @@
       "title": "Capability",
       "type": "object"
     },
+    "CapabilityState": {
+      "additionalProperties": false,
+      "description": "The state of the capability an execution relied on (oversight \"capability state\").\n\nRecords *who* held the capability (``principal``), *what* it covered (``scope``, a set\nof resource patterns matched with :func:`fnmatch.fnmatchcase`; empty means unscoped) and\n*when* it was valid. Times must be timezone-aware so they compare unambiguously.\n\nThe record is descriptive: an execution that used an expired or out-of-scope capability\ncan still be recorded, so that oversight can see it. Use\n:func:`orgx.governance.check_capabilities` to flag such executions and\n:func:`orgx.governance.authorise_execution` to refuse them before they run.",
+      "properties": {
+        "capability": {
+          "description": "Must equal the execution's ``capability``.",
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Capability",
+          "type": "string"
+        },
+        "issued_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At"
+        },
+        "issued_by": {
+          "default": "",
+          "description": "Authority or system that issued it.",
+          "title": "Issued By",
+          "type": "string"
+        },
+        "principal": {
+          "$ref": "#/$defs/Actor",
+          "description": "The actor the capability was issued to."
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revoked At"
+        },
+        "scope": {
+          "default": [],
+          "items": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Scope",
+          "type": "array"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until"
+        }
+      },
+      "required": [
+        "capability",
+        "principal"
+      ],
+      "title": "CapabilityState",
+      "type": "object"
+    },
     "Claim": {
       "additionalProperties": false,
       "description": "A proposition with explicit links to supporting and contradicting evidence.",
@@ -432,6 +523,12 @@
         },
         "kind": {
           "$ref": "#/$defs/ClaimKind"
+        },
+        "process_version": {
+          "default": "",
+          "description": "Version of the process the claim is about. When set, supporting evidence must describe the same process version (see the process-version guard).",
+          "title": "Process Version",
+          "type": "string"
         },
         "statement": {
           "maxLength": 10000,
@@ -922,6 +1019,17 @@
           "title": "Capability",
           "type": "string"
         },
+        "capability_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CapabilityState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "detail": {
           "default": "",
           "title": "Detail",
@@ -956,6 +1064,12 @@
           },
           "title": "Output Evidence Ids",
           "type": "array"
+        },
+        "resource": {
+          "default": "",
+          "description": "Resource the action targeted, checked against the scope.",
+          "title": "Resource",
+          "type": "string"
         },
         "started_at": {
           "anyOf": [
@@ -1883,6 +1997,15 @@
       "title": "TechnicalRequirement",
       "type": "object"
     },
+    "TranslationDirection": {
+      "description": "Which way a decision translates between the business and technology views.",
+      "enum": [
+        "business_to_technology",
+        "technology_to_business"
+      ],
+      "title": "TranslationDirection",
+      "type": "string"
+    },
     "Verification": {
       "additionalProperties": false,
       "description": "A record of one verification check.",
@@ -2157,6 +2280,10 @@
       },
       "title": "Technical Requirements",
       "type": "array"
+    },
+    "translation": {
+      "$ref": "#/$defs/TranslationDirection",
+      "default": "business_to_technology"
     }
   },
   "required": [

@@ -15,16 +15,28 @@ from orgx.workflows.business_to_technology import (
     set_option_scores,
 )
 from orgx.workflows.report import render_markdown
+from orgx.workflows.technology_to_business import (
+    FindingKind,
+    TechnicalFinding,
+    finding_claim_id,
+    frame_finding,
+    interpret,
+)
 
 __all__ = [
     "DecisionBrief",
     "EvidenceNeed",
+    "FindingKind",
+    "TechnicalFinding",
     "apply_governance",
     "attach_evidence",
     "attach_queueing",
     "choose_method",
     "derive_technical_requirements",
+    "finding_claim_id",
     "frame",
+    "frame_finding",
+    "interpret",
     "propose_analysis",
     "recommend",
     "render_markdown",

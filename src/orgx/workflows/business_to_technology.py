@@ -382,8 +382,13 @@ def recommend(
     analysis_ids: Iterable[str] = (),
     confidence: float | None = None,
     conditions: Iterable[str] = (),
+    claim_ids: Iterable[str] = (),
 ) -> DecisionObject:
-    """Append a recommendation. This never approves anything."""
+    """Append a recommendation. This never approves anything.
+
+    ``claim_ids`` cites the claims the recommendation relies on (for example the
+    business-impact claims of a technology-to-business translation).
+    """
     rec = Recommendation(
         recommendation_id=new_id("rec"),
         option_id=option_id,
@@ -393,6 +398,7 @@ def recommend(
         analysis_ids=tuple(analysis_ids),
         confidence=confidence,
         conditions=tuple(conditions),
+        claim_ids=tuple(claim_ids),
     )
     return _update(decision, recommendations=(*decision.recommendations, rec))
 

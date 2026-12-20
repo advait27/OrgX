@@ -2,22 +2,40 @@
 
 Read this first in every new session. Update it at the end of every session.
 
-- Last updated: 2026-12-18
+- Last updated: 2026-12-20
 - Version: `0.2.0.dev0` (unreleased)
 - Default branch: `main`; remote `https://github.com/advait27/orgx` (public)
 
 ## Where things are
 - Code: `src/orgx/`; tests: `tests/`; schema: `schemas/decision-object-0.2.0.schema.json`
-- Architecture: `docs/architecture/`; decisions: `docs/adr/` (0001-0008)
+- Architecture: `docs/architecture/`; decisions: `docs/adr/` (0001-0009)
 - Audits: `docs/audit/starter-kit-audit.md`, `docs/audit/existing-assets-review.md`
 - Skill: `skills/orgx-intelligence/`
 - Research: `research/` (start with `research/README.md` and `CLAIMS_REGISTER.md`)
 
-## Verified status (2026-12-18)
-- `pytest`: 71 passed on Python 3.13; 70 passed + 1 skipped on Python 3.10
-- Coverage 95.9% (gate 85%); `ruff check`, `ruff format --check`, `mypy --strict` (src and
-  tests) clean; `mkdocs build --strict` clean; wheel builds
-- CI workflow defined in `.github/workflows/ci.yml`
+## Verified status (2026-12-20)
+- `pytest`: 119 passed on Python 3.13; 118 passed + 1 skipped on Python 3.10
+- Coverage 97.5% (gate 85%); `ruff check`, `ruff format --check`, `mypy --strict` (src and
+  tests) clean; `mkdocs build --strict` clean
+- CI workflow in `.github/workflows/ci.yml`; first run on `main` was green (2026-12-18)
+- Known: with pydantic 2.7 (the declared minimum) the generated JSON Schema differs in
+  form from the committed one, so `test_committed_schema_is_current` fails there; CI uses
+  the latest pydantic. Pre-existing, not a behaviour difference.
+
+## Milestone 0.2.0 completion (done 2026-12-20, branch `claude/project-thread-wmnweb`)
+1. Persistence: `orgx.persistence` - `DecisionStore` protocol, append-only in-memory and
+   JSON file stores, `MigrationRegistry` applied on load (ADR-0009). Default registry is
+   empty (0.2.0 is the first persisted schema).
+2. Process-version guard: `Claim.process_version`; `check_process_versions` runs inside
+   `assess_sufficiency` (mismatched supporting evidence is blocking).
+3. Technology-to-business workflow: `TechnicalFinding`, `frame_finding`, `interpret`,
+   `recommend(claim_ids=...)`, `DecisionObject.translation`; example
+   `orgx.examples.checkout_latency` (synthetic).
+4. Capability state: `CapabilityState` on `ExecutionRecord` (principal, scope, validity,
+   revocation) plus `resource`; `check_capabilities`; `authorise_execution` refuses
+   blocking capability findings.
+All new Decision Object fields are optional with defaults; schema stays `0.2.0`
+(unreleased), and no new dependency was added.
 
 ## Decisions waiting on the owner
 1. Naming: owner chose to keep OrgX for now (ADR-0007); revisit before first PyPI release.
@@ -25,18 +43,21 @@ Read this first in every new session. Update it at the end of every session.
 3. Repository hosting: public GitHub repository `advait27/orgx` (owner decision 2026-12-18).
 4. Licences for `AI-Research` code, `finautoml` placeholder, ESGProfiler (asset review section 4).
 
-## Next milestone (0.2.0 completion)
-1. Persistence interface (`DecisionStore` protocol + JSON file store) and migration hook.
-2. Process-version guard: flag evidence whose `process_version` differs from the claim's.
-3. Minimal technology-to-business workflow: technical finding -> claims -> options -> same
-   governance.
-4. Capability state on `ExecutionRecord` (scope, principal, validity) per the
-   oversight-telemetry mapping.
-5. Check the first GitHub Actions CI run and fix any environment differences.
+## Next steps
+1. Owner review and merge of the 0.2.0 completion PR; then tag `0.2.0` (naming decision
+   ADR-0007 should be revisited before any PyPI release).
+2. 0.3.0 management-science engine (see `ROADMAP.md`): DMAIC/SPC on process-version-aware
+   evidence, CP-SAT and forecasting extras, remove the deprecated 0.1.0 API.
+3. Guard observation versions as well as process versions; model capability delegation.
+4. Persist the audit log through the same store pattern and anchor it externally.
 
 ## Known limitations
 - Method selection rules and risk-tier thresholds are unvalidated defaults.
-- Audit log is in memory and not externally anchored.
+- Audit log is in memory and not externally anchored (decisions can now be persisted).
+- JSON file store assumes one writer per decision (no locking).
+- Process-version matching is exact string equality; capability delegation is not modelled.
+- Technology-to-business is minimal: impact claims and options are authored by an analyst
+  or agent; OrgX does not estimate business impact itself.
 - `frame` cannot read prose; an agent or analyst must produce the `DecisionBrief`.
 - Sufficiency checks are structural only.
 - Example uses synthetic data only.

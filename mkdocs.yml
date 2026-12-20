@@ -28,6 +28,7 @@ nav:
       - ADR-0006 Optional solvers: adr/0006-optional-solver-dependencies.md
       - ADR-0007 Naming: adr/0007-naming-and-distribution.md
       - ADR-0008 Asset integration: adr/0008-asset-integration-policy.md
+      - ADR-0009 Decision store and migrations: adr/0009-decision-store-and-migrations.md
   - Audits:
       - Starter kit audit: audit/starter-kit-audit.md
       - Existing assets review: audit/existing-assets-review.md

@@ -14,7 +14,7 @@ flowchart TB
   end
   subgraph Workflows
     B2T[business_to_technology - implemented]
-    T2B[technology_to_business - planned]
+    T2B[technology_to_business - implemented]
     REP[report renderer - implemented]
   end
   subgraph Engines
@@ -31,7 +31,7 @@ flowchart TB
     SCIPY[SciPy / HiGHS - implemented]
     VER[Veritas - planned]
     LG[LangGraph - planned]
-    STORE[Persistence - planned]
+    STORE[Persistence: JSON files - implemented]
   end
   SK --> B2T
   CLI --> DOM
@@ -56,12 +56,13 @@ orchestration SDKs.
 | `orgx.evidence` | E. Evidence | Implemented | `EvidenceRegistry`, hashing, lineage, `assess_sufficiency` |
 | `orgx.methods` | D. Management science | Implemented (5 methods), catalogue of 11 | MCDA, weight sensitivity, M/M/c, Monte Carlo, LP; `select_methods` |
 | `orgx.decision` | C. Decision intelligence | Implemented | Lifecycle state machine |
-| `orgx.governance` | H. Governance | Implemented | Risk tiers, approval policy, authorisation, audit log |
-| `orgx.workflows` | B. Business intelligence + F. orchestration of steps | Partly | Business-to-technology; Markdown decision record |
+| `orgx.governance` | H. Governance | Implemented | Risk tiers, approval policy, authorisation, capability-state checks, audit log |
+| `orgx.workflows` | B. Business intelligence + F. orchestration of steps | Implemented (minimal) | Business-to-technology; technology-to-business; Markdown decision record |
+| `orgx.persistence` | | Implemented | `DecisionStore` protocol; in-memory and JSON file stores; schema migration hook (ADR-0009) |
 | `orgx.schema` | | Implemented | JSON Schema export |
 | `orgx.evaluation` | G. Evaluation | Planned | Decision-quality metrics, benchmark harness |
 | `orgx.agentic` | F. Agentic | Planned | Planner/executor protocols, tool contracts, oversight hooks |
-| `orgx.adapters.*` | | Planned | Veritas, LangGraph, persistence, MCP |
+| `orgx.adapters.*` | | Planned | Veritas, LangGraph, database-backed stores, MCP |
 
 ## 3. Bidirectional translation
 
@@ -78,12 +79,16 @@ flowchart LR
   G --> T[derive_technical_requirements]
   T --> X[execution - gated by approvals]
   X --> O[outcomes vs success criteria]
-  TF[Technical finding / capability] -.planned.-> I[interpretation] -.-> BI[business impact as Claim + Option] -.-> R
+  TF[Technical finding] --> FC[fact claim + evidence] --> I[interpretation claims] --> BI[options and criterion scores] --> R
 ```
 
-Direction 2 (technology to business) is planned: a technical finding becomes evidence and
-claims, its operational and financial implications become options and criterion scores,
-and the same governance applies.
+Direction 2 (technology to business) is implemented in minimal form
+(`orgx.workflows.technology_to_business`): `frame_finding` turns a `TechnicalFinding` into
+evidence and a `fact` claim bound to the finding's process version, `interpret` adds
+business-impact `interpretation` claims, and the shared steps (method selection, MCDA,
+recommendation citing the claims, governance, technical requirements) apply unchanged.
+The record carries `translation = technology_to_business`. The worked example is
+`orgx.examples.checkout_latency` (synthetic data).
 
 ## 4. Agent workflow architecture (skill + library)
 

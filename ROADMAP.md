@@ -11,9 +11,10 @@ closes.
 - [x] Lifecycle state machine and governance core
 - [x] Milestone 1 end-to-end example
 - [ ] Owner decision on naming (ADR-0007)
-- [ ] Persistence interface (JSON files first) and schema migration hook
-- [ ] Process-version guard in sufficiency checks
-- [ ] Technology-to-business workflow (minimal)
+- [x] Persistence interface (JSON files first) and schema migration hook
+- [x] Process-version guard in sufficiency checks
+- [x] Technology-to-business workflow (minimal)
+- [x] Capability state (principal, scope, validity) on `ExecutionRecord`
 - Remaining effort: about 1-2 weeks
 
 ## 0.3.0 - Management-science engine (about 3-5 weeks)
