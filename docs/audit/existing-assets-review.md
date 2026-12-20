@@ -68,9 +68,10 @@ core heavy and provider-dependent, against ADR-0001, and would blur provenance.
 - Contribution: an executable distinction between *benefit*, *evidence admissibility* and
   *claim identity*; evidence bound to process and observation versions; a monitor that
   refuses endorsement when versions differ.
-- OrgX adoption: `EvidenceRecord.process_version` and `observation_version` now exist.
-  Next step: a version-guard check in sufficiency (evidence for a claim must match the
-  claim's process version) and a Six Sigma DMAIC module.
+- OrgX adoption: `EvidenceRecord.process_version` and `observation_version` exist, and
+  `Claim.process_version` with a version guard in `assess_sufficiency` refuses (blocks)
+  supporting evidence from another process version (2026-12-20). Observation versions
+  are recorded but not yet guarded. Next step: a Six Sigma DMAIC module.
 
 ### Oversight-ready telemetry (paper, DOI 10.5281/zenodo.25154966) and AdequacyBench
 - Reported result: six attribute groups (reviewer typing, source typing, derivation edges,
@@ -85,11 +86,11 @@ core heavy and provider-dependent, against ADR-0001, and would blur provenance.
 | Reviewer typing | `Actor.kind` on `ApprovalRecord.approver` (human-only invariant) |
 | Source typing | `EvidenceRecord.kind`, `sensitivity`, `synthetic` |
 | Derivation edges | `EvidenceRecord.derived_from`; `CriterionScore.analysis_id` / `evidence_ids` |
-| Capability state | `ExecutionRecord.capability` (scope and validity window not yet modelled) |
+| Capability state | `ExecutionRecord.capability` and `capability_state` (`CapabilityState`: principal, scope, validity window, revocation); checked by `check_capabilities` and `authorise_execution` |
 | Effect signature | `ExecutionRecord.effect` (`read`, `write`, `external`, `irreversible`) |
 | Authorisation binding | `ExecutionRecord.authorised_by_approval_id` and invariant that it names a granted approval of that execution |
 
-Gap: capability *state* (scope, principal, validity) is only a string. Whether OrgX
+Capability state was modelled on 2026-12-20; delegation chains are not. Whether OrgX
 decision records are adequate for the paper's determinations is an open research question
 (RQ2), not a claim.
 

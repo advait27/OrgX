@@ -19,7 +19,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from orgx.domain.actors import Actor
 from orgx.domain.base import Identifier, OrgXModel, Probability, Text
@@ -266,6 +266,39 @@ class ExecutionStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
+class CapabilityState(OrgXModel):
+    """The state of the capability an execution relied on (oversight "capability state").
+
+    Records *who* held the capability (``principal``), *what* it covered (``scope``, a set
+    of resource patterns matched with :func:`fnmatch.fnmatchcase`; empty means unscoped) and
+    *when* it was valid. Times must be timezone-aware so they compare unambiguously.
+
+    The record is descriptive: an execution that used an expired or out-of-scope capability
+    can still be recorded, so that oversight can see it. Use
+    :func:`orgx.governance.check_capabilities` to flag such executions and
+    :func:`orgx.governance.authorise_execution` to refuse them before they run.
+    """
+
+    capability: Text = Field(description="Must equal the execution's ``capability``.")
+    principal: Actor = Field(description="The actor the capability was issued to.")
+    scope: tuple[Text, ...] = ()
+    issued_by: str = Field(default="", description="Authority or system that issued it.")
+    issued_at: AwareDatetime | None = None
+    valid_from: AwareDatetime | None = None
+    valid_until: AwareDatetime | None = None
+    revoked_at: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def _window(self) -> CapabilityState:
+        if (
+            self.valid_from is not None
+            and self.valid_until is not None
+            and self.valid_until <= self.valid_from
+        ):
+            raise ValueError("Capability valid_until must be later than valid_from.")
+        return self
+
+
 class ExecutionRecord(OrgXModel):
     """An action taken (or attempted) in a connected system."""
 
@@ -280,6 +313,20 @@ class ExecutionRecord(OrgXModel):
     finished_at: datetime | None = None
     output_evidence_ids: tuple[Identifier, ...] = ()
     detail: str = ""
+    resource: str = Field(
+        default="", description="Resource the action targeted, checked against the scope."
+    )
+    capability_state: CapabilityState | None = None
+
+    @model_validator(mode="after")
+    def _capability_consistency(self) -> ExecutionRecord:
+        state = self.capability_state
+        if state is not None and state.capability != self.capability:
+            raise ValueError(
+                f"capability_state.capability '{state.capability}' does not match "
+                f"execution capability '{self.capability}'"
+            )
+        return self
 
 
 class SuccessCriterion(OrgXModel):
@@ -358,6 +405,13 @@ class LifecycleEvent(OrgXModel):
     reason: str = ""
 
 
+class TranslationDirection(str, Enum):
+    """Which way a decision translates between the business and technology views."""
+
+    BUSINESS_TO_TECHNOLOGY = "business_to_technology"
+    TECHNOLOGY_TO_BUSINESS = "technology_to_business"
+
+
 _POST_APPROVAL = {
     DecisionStatus.APPROVED,
     DecisionStatus.EXECUTING,
@@ -373,6 +427,7 @@ class DecisionObject(OrgXModel):
     decision_id: Identifier
     revision: int = Field(default=1, ge=1)
     status: DecisionStatus = DecisionStatus.DRAFT
+    translation: TranslationDirection = TranslationDirection.BUSINESS_TO_TECHNOLOGY
     created_at: datetime
     organisation: Organisation
     problem: ProblemStatement

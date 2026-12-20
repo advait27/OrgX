@@ -1,7 +1,8 @@
 """Structural evidence-sufficiency checks for a decision object.
 
 These checks are *structural*: they detect claims with no supporting evidence, evidence
-that is synthetic or unverified, scores that rest only on assumptions, and similar gaps.
+that is synthetic or unverified, scores that rest only on assumptions, evidence that
+describes a different process version from the claim it supports, and similar gaps.
 They cannot tell whether evidence is true or whether it is enough to justify a decision in
 a domain sense; that remains a human and methodological judgement.
 """
@@ -49,6 +50,76 @@ class SufficiencyReport(OrgXModel):
     def blocking(self) -> bool:
         """Return ``True`` if any finding is blocking."""
         return any(f.severity is Severity.BLOCKING for f in self.findings)
+
+
+def check_process_versions(decision: DecisionObject) -> list[SufficiencyFinding]:
+    """Return process-version guard findings for every claim in ``decision``.
+
+    The guard follows the process-version evidence-recovery work: evidence about one
+    version of a process must not silently support a claim about another version.
+
+    * ``process-version-mismatch`` (blocking for supporting evidence, warning for
+      contradicting evidence): the claim names a process version and the evidence names a
+      different one.
+    * ``process-version-unknown`` (warning): the claim names a process version and the
+      evidence records none, so the match cannot be checked.
+    * ``mixed-process-versions`` (warning): the claim names no process version but its
+      supporting evidence spans more than one.
+
+    Matching is exact string equality. OrgX does not know which versions are compatible;
+    an analyst who decides that two versions are equivalent should record that decision
+    (for example as an assumption) and align the version labels.
+    """
+    findings: list[SufficiencyFinding] = []
+    evidence = decision.evidence_by_id()
+    for claim in decision.claims:
+        wanted = claim.process_version
+        if not wanted:
+            seen = sorted(
+                {
+                    evidence[e].process_version
+                    for e in claim.supporting_evidence_ids
+                    if evidence[e].process_version
+                }
+            )
+            if len(seen) > 1:
+                findings.append(
+                    SufficiencyFinding(
+                        code="mixed-process-versions",
+                        severity=Severity.WARNING,
+                        subject_id=claim.claim_id,
+                        message="Supporting evidence spans process versions "
+                        f"{', '.join(seen)} but the claim names none.",
+                    )
+                )
+            continue
+        for role, ids, mismatch_severity in (
+            ("supporting", claim.supporting_evidence_ids, Severity.BLOCKING),
+            ("contradicting", claim.contradicting_evidence_ids, Severity.WARNING),
+        ):
+            for evidence_id in ids:
+                have = evidence[evidence_id].process_version
+                if not have:
+                    findings.append(
+                        SufficiencyFinding(
+                            code="process-version-unknown",
+                            severity=Severity.WARNING,
+                            subject_id=claim.claim_id,
+                            message=f"{role.capitalize()} evidence '{evidence_id}' records no "
+                            f"process version; the claim is about '{wanted}'.",
+                        )
+                    )
+                elif have != wanted:
+                    findings.append(
+                        SufficiencyFinding(
+                            code="process-version-mismatch",
+                            severity=mismatch_severity,
+                            subject_id=claim.claim_id,
+                            message=f"{role.capitalize()} evidence '{evidence_id}' describes "
+                            f"process version '{have}'; the claim is about '{wanted}'.",
+                        )
+                    )
+    return findings
 
 
 def assess_sufficiency(decision: DecisionObject) -> SufficiencyReport:
@@ -123,6 +194,8 @@ def assess_sufficiency(decision: DecisionObject) -> SufficiencyReport:
                     message="Fact claim rests on a single source system.",
                 )
             )
+
+    findings.extend(check_process_versions(decision))
 
     total_scores = 0
     grounded = 0

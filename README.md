@@ -46,12 +46,12 @@ and [`docs/architecture/domain-model.md`](docs/architecture/domain-model.md).
 
 | Area | Implemented and tested | Planned |
 |---|---|---|
-| Decision Object | Typed, immutable, versioned schema (0.2.0) with integrity invariants; JSON Schema in `schemas/` | Migrations, persistence |
-| Evidence | Registry with provenance, SHA-256 fingerprints, derivation lineage, process/observation versions, structural sufficiency checks | Recomputation-based verification adapters (e.g. Veritas) |
+| Decision Object | Typed, immutable, versioned schema (0.2.0) with integrity invariants; JSON Schema in `schemas/`; append-only in-memory and JSON file stores with a migration hook | Database-backed stores |
+| Evidence | Registry with provenance, SHA-256 fingerprints, derivation lineage, process/observation versions, process-version guard, structural sufficiency checks | Recomputation-based verification adapters (e.g. Veritas) |
 | Management science | Method catalogue (11 methods), rule-based selection; weighted-sum MCDA, weight sensitivity, M/M/c queueing, seeded Monte Carlo, LP/MILP via SciPy/HiGHS (optional extra) | Forecasting, causal inference, DMAIC/SPC, CP, game theory, system dynamics |
 | Decision lifecycle | State machine with guards | |
-| Governance | Risk tiers, approval policy, human-only approvals with role checks, execution authorisation, hash-chained audit log | Persistence, external anchoring, calibrated policies |
-| Workflows | Business-to-technology workflow; Markdown decision record that tags `[COMPUTED]` vs `[PROPOSED]` | Technology-to-business |
+| Governance | Risk tiers, approval policy, human-only approvals with role checks, execution authorisation, capability-state checks (principal, scope, validity), hash-chained audit log | Audit-log persistence, external anchoring, calibrated policies |
+| Workflows | Business-to-technology and minimal technology-to-business workflows; Markdown decision record that tags `[COMPUTED]` vs `[PROPOSED]` | Richer technology-to-business (cost and capability models) |
 | Evaluation | Descriptive outcome-vs-target comparison | Decision-quality metrics, benchmark harness |
 | Agent skill | `skills/orgx-intelligence/` with references, workflows, perspectives, scripts, templates | Cross-environment testing |
 | Research | SLR protocol, seed related-work matrix, benchmark design, RDRs | Executing the review and experiments |
@@ -66,6 +66,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"          # add ,optimisation for the LP/MILP extra
 pytest
 python -m orgx.examples.airline_turnaround   # synthetic end-to-end decision record
+python -m orgx.examples.checkout_latency     # technology-to-business example (synthetic)
 ```
 
 The example takes a (fictitious) hub-operations problem through ten steps: structure the

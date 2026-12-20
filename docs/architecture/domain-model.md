@@ -18,7 +18,7 @@ D = (O, P, Obj, S, C, A, E, Cl, H, M, K, X, An, R, Rk, τ, Q, Ap, Ex, SC, Out, E
 | C | Constraints | Hard (must hold) or soft (tradable); categorised |
 | A | Assumptions | Propositions accepted without proof; status open/validated/invalidated |
 | E | Evidence | Registered references with provenance (below) |
-| Cl | Claims | Propositions typed *fact* or *interpretation*, with supporting and contradicting evidence |
+| Cl | Claims | Propositions typed *fact* or *interpretation*, with supporting and contradicting evidence and an optional process version |
 | H | Hypotheses | Testable propositions forming a forest via `parent_id` |
 | M | Method selection | Chosen method, rationale, alternatives, missing inputs |
 | K | Criteria | Weighted, directed decision criteria |
@@ -27,7 +27,7 @@ D = (O, P, Obj, S, C, A, E, Cl, H, M, K, X, An, R, Rk, τ, Q, Ap, Ex, SC, Out, E
 | R | Recommendations | Advice to choose an option, authored by an actor |
 | Rk, τ | Risks, risk tier | Risk register; governance tier |
 | Q, Ap | Approval requirements, approvals | Required human roles; human verdicts |
-| Ex | Executions | Actions with effect signature and authorisation binding |
+| Ex | Executions | Actions with effect signature, authorisation binding and optional capability state (principal, scope, validity) |
 | SC, Out, Ev | Success criteria, outcomes, evaluations | Measurement plan and results |
 | TR, G | Technical requirements, information gaps | Implementation needs; known unknowns |
 | Hist | History | Status transitions with actor and time |
@@ -97,6 +97,13 @@ classDiagram
 - The registry requires parents to be registered first, so derivation graphs are acyclic.
 - Process and observation versions follow the process-version evidence-recovery work: a
   change of process or of measurement must be visible rather than mixed.
+- **Process-version guard** (`orgx.evidence.check_process_versions`, run inside
+  `assess_sufficiency`): when a claim names a `process_version`, supporting evidence with
+  a different version is *blocking* (`process-version-mismatch`), contradicting evidence
+  with a different version is a warning, and evidence with no version is a warning
+  (`process-version-unknown`). A claim with no version whose supporting evidence spans
+  several versions gets `mixed-process-versions`. Matching is exact; OrgX does not decide
+  which versions are equivalent.
 
 ## 5. Governance model
 
@@ -111,6 +118,14 @@ flowchart LR
   L & X --> AU[AuditLog hash chain]
 ```
 
+**Capability state.** An `ExecutionRecord` may carry a `CapabilityState`: the capability's
+`principal` (the actor it was issued to), its `scope` (resource patterns, matched against
+`ExecutionRecord.resource` with `fnmatch`) and a timezone-aware validity window with an
+optional revocation time. The record is descriptive, so misuse can still be recorded and
+seen. `orgx.governance.check_capabilities` reports principal mismatch, out-of-scope
+resources and use outside the window as blocking, and `authorise_execution` refuses an
+action with any blocking capability finding before it runs. Delegation is not modelled.
+
 Default policy: low and medium tiers need the decision owner; high adds a risk officer;
 critical adds an executive sponsor; every planned side effect needs the system owner.
 There is no tier in which a recommendation is approved automatically. Thresholds are
@@ -118,5 +133,9 @@ defaults to be replaced by each organisation; they are not calibrated.
 
 ## 6. Versioning
 
-`schema_version` is a literal (`"0.2.0"`). Breaking changes bump it and ship a migration
-function; the committed JSON Schema is regenerated and checked by a test.
+`schema_version` is a literal (`"0.2.0"`). Breaking changes bump it and register a
+migration in an `orgx.persistence.MigrationRegistry`; stores apply migrations on load
+(ADR-0009). Optional fields with defaults (`translation`, `Claim.process_version`,
+`ExecutionRecord.resource` and `capability_state`) were added within 0.2.0 before its
+release and need no migration. The committed JSON Schema is regenerated and checked by a
+test.

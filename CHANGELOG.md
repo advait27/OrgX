@@ -18,6 +18,18 @@ Versions follow SemVer; pre-1.0 minor versions may break APIs.
 - `orgx.workflows`: business-to-technology workflow and `render_markdown`.
 - `orgx.evaluation.assess_outcomes`; `orgx.schema`; `python -m orgx {schema,version}`.
 - Synthetic end-to-end example `orgx.examples.airline_turnaround`.
+- `orgx.persistence`: `DecisionStore` protocol, append-only `InMemoryDecisionStore` and
+  `JsonFileDecisionStore`, and `MigrationRegistry` applied on load (ADR-0009).
+- Process-version guard: `Claim.process_version` and `orgx.evidence.check_process_versions`,
+  run by `assess_sufficiency` (mismatched supporting evidence is blocking).
+- Technology-to-business workflow: `TechnicalFinding`, `frame_finding`, `interpret`;
+  `recommend(..., claim_ids=...)`; `DecisionObject.translation`; synthetic example
+  `orgx.examples.checkout_latency`.
+- Capability state: `CapabilityState` (principal, scope, validity, revocation) and
+  `ExecutionRecord.resource` / `capability_state`; `orgx.governance.check_capabilities`;
+  `authorise_execution(..., at=...)` refuses blocking capability findings.
+- Decision record renders claims, the translation direction and executions with
+  capability findings.
 - Skill package with references, workflows, perspectives, scripts and templates.
 - Research: SLR protocol, seed related-work matrix, benchmark design, claims register,
   RDRs. Docs: architecture, ADR-0002..0008, audits. CI workflow, MkDocs config.

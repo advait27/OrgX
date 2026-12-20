@@ -29,7 +29,9 @@ jobs:
       - name: Schema is current
         run: python -m orgx schema | diff - schemas/decision-object-0.2.0.schema.json
       - name: Example runs
-        run: python -m orgx.examples.airline_turnaround > /dev/null
+        run: |
+          python -m orgx.examples.airline_turnaround > /dev/null
+          python -m orgx.examples.checkout_latency > /dev/null
 
   core-without-extras:
     runs-on: ubuntu-latest
@@ -40,7 +42,7 @@ jobs:
           python-version: "3.12"
       - run: pip install . pytest jsonschema
       - name: Core imports and example run without SciPy
-        run: python -c "import orgx.domain, orgx.methods, orgx.workflows; import orgx.examples.airline_turnaround as e; e.build_example()"
+        run: python -c "import orgx.domain, orgx.methods, orgx.workflows, orgx.persistence; import orgx.examples.airline_turnaround as e; e.build_example(); import orgx.examples.checkout_latency as t; t.build_example()"
 
   build:
     runs-on: ubuntu-latest

@@ -127,6 +127,11 @@ class Claim(OrgXModel):
     contradicting_evidence_ids: tuple[Identifier, ...] = ()
     confidence: Probability | None = None
     status: VerificationStatus = VerificationStatus.UNVERIFIED
+    process_version: str = Field(
+        default="",
+        description="Version of the process the claim is about. When set, supporting "
+        "evidence must describe the same process version (see the process-version guard).",
+    )
 
 
 class HypothesisStatus(str, Enum):

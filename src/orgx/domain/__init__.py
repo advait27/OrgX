@@ -23,6 +23,7 @@ from orgx.domain.decision import (
     ApprovalOutcome,
     ApprovalRecord,
     ApprovalRequirement,
+    CapabilityState,
     Criterion,
     CriterionScore,
     DecisionObject,
@@ -47,6 +48,7 @@ from orgx.domain.decision import (
     ScoreBasis,
     SuccessCriterion,
     TechnicalRequirement,
+    TranslationDirection,
 )
 from orgx.domain.evidence import (
     Claim,
@@ -74,6 +76,7 @@ __all__ = [
     "AssumptionStatus",
     "BusinessProcess",
     "Capability",
+    "CapabilityState",
     "Claim",
     "ClaimKind",
     "Constraint",
@@ -116,6 +119,7 @@ __all__ = [
     "StakeholderRole",
     "SuccessCriterion",
     "TechnicalRequirement",
+    "TranslationDirection",
     "Verification",
     "VerificationStatus",
     "new_id",

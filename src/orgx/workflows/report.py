@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from orgx.domain.decision import DecisionObject, ExecutionMode
 from orgx.evidence.sufficiency import assess_sufficiency
+from orgx.governance.capability import check_capabilities
 
 
 def _esc(text: str) -> str:
@@ -27,6 +28,7 @@ def render_markdown(d: DecisionObject) -> str:
     w("")
     w(f"- Decision id: `{d.decision_id}` (revision {d.revision}, schema {d.schema_version})")
     w(f"- Status: **{d.status.value}**")
+    w(f"- Translation: {d.translation.value.replace('_', ' ')}")
     w(f"- Organisation: {_esc(d.organisation.name)}")
     w(f"- Decision owner: {_esc(d.problem.decision_owner) or '_not named_'}")
     w(f"- Risk tier: {d.risk_tier.value if d.risk_tier else '_not classified_'}")
@@ -64,7 +66,7 @@ def render_markdown(d: DecisionObject) -> str:
             for f in (
                 "synthetic" if e.synthetic else "",
                 e.verification_status.value,
-                f"process v{e.process_version}" if e.process_version else "",
+                f"process version {e.process_version}" if e.process_version else "",
             )
             if f
         )
@@ -72,6 +74,17 @@ def render_markdown(d: DecisionObject) -> str:
             f"- `{e.evidence_id}` {_esc(e.title)} - {e.kind.value} from "
             f"{_esc(e.source.system)}:{_esc(e.source.locator)} ({flags})"
         )
+    w("")
+    w("### Claims")
+    for cl in d.claims:
+        cites = ", ".join(f"`{e}`" for e in cl.supporting_evidence_ids) or "_no evidence_"
+        version = f"; process version {cl.process_version}" if cl.process_version else ""
+        w(
+            f"- `{cl.claim_id}` [{cl.kind.value}] {_esc(cl.statement)} "
+            f"(supported by {cites}{version})"
+        )
+    if not d.claims:
+        w("_None recorded._")
     w("")
     w("### Assumptions")
     for a in d.assumptions or ():
@@ -179,5 +192,20 @@ def render_markdown(d: DecisionObject) -> str:
         )
     if not d.success_criteria:
         w("_None defined._")
+    if d.executions:
+        w("")
+        w("## 12. Executions")
+        for ex in d.executions:
+            holder = (
+                f"; capability held by '{ex.capability_state.principal.actor_id}'"
+                if ex.capability_state
+                else ""
+            )
+            w(
+                f"- `{ex.execution_id}` {_esc(ex.action)} ({ex.effect.value}, {ex.status.value}) "
+                f"via `{ex.capability}`{holder}"
+            )
+        for cf in check_capabilities(d):
+            w(f"- [{cf.severity.value}] `{cf.subject_id}`: {_esc(cf.message)}")
     w("")
     return "\n".join(out)
