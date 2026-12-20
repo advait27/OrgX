@@ -8,14 +8,14 @@ Read this first in every new session. Update it at the end of every session.
 
 ## Where things are
 - Code: `src/orgx/`; tests: `tests/`; schema: `schemas/decision-object-0.2.0.schema.json`
-- Architecture: `docs/architecture/`; decisions: `docs/adr/` (0001-0009)
+- Architecture: `docs/architecture/`; decisions: `docs/adr/` (0001-0010)
 - Audits: `docs/audit/starter-kit-audit.md`, `docs/audit/existing-assets-review.md`
 - Skill: `skills/orgx-intelligence/`
 - Research: `research/` (start with `research/README.md` and `CLAIMS_REGISTER.md`)
 
 ## Verified status (2026-12-20)
-- `pytest`: 119 passed on Python 3.13; 118 passed + 1 skipped on Python 3.10
-- Coverage 97.5% (gate 85%); `ruff check`, `ruff format --check`, `mypy --strict` (src and
+- `pytest`: 149 passed on Python 3.13 (known-gaps branch; 119 on the 0.2.0 branch)
+- Coverage 97.7% (gate 85%); `ruff check`, `ruff format --check`, `mypy --strict` (src and
   tests) clean; `mkdocs build --strict` clean
 - CI workflow in `.github/workflows/ci.yml`; first run on `main` was green (2026-12-18)
 - Known: with pydantic 2.7 (the declared minimum) the generated JSON Schema differs in
@@ -37,6 +37,21 @@ Read this first in every new session. Update it at the end of every session.
 All new Decision Object fields are optional with defaults; schema stays `0.2.0`
 (unreleased), and no new dependency was added.
 
+## Known-gaps work (done 2026-12-20, branch `claude/project-thread-9duvbm`, ADR-0010)
+Stacked on the 0.2.0 completion branch. No schema change, no new dependency.
+1. `RiskPolicy` and `SelectionWeights`: configurable, validated, JSON-loadable; defaults
+   unchanged. `orgx.evaluation.evaluate_risk_policy` / `evaluate_selection` calibrate
+   against reviewer-labelled cases; shipped reference cases are author-written, not
+   empirical.
+2. Audit log: `AuditSink` (`InMemoryAuditSink`, `JsonlAuditSink`), `AnchorSink`
+   (`JsonlAnchorSink`), `AuditLog.anchor()` / `check()`; a broken stored chain is never
+   extended.
+3. Prose intake: `BriefDrafter` protocol, `draft_brief` (provenance + grounding of quotes
+   and numbers), `frame_from_draft` (gaps), `CallableBriefDrafter` for any LLM client.
+4. Evidence-quality checks in `assess_sufficiency`: independence via derivation roots,
+   judgement-only facts, tainted derivations (blocking), cycles, overconfidence, mixed
+   observation versions per source, staleness with `as_of`; custom checks pluggable.
+
 ## Decisions waiting on the owner
 1. Naming: owner chose to keep OrgX for now (ADR-0007); revisit before first PyPI release.
 2. Pydantic as the single mandatory dependency (ADR-0002) - accepted provisionally.
@@ -49,15 +64,21 @@ All new Decision Object fields are optional with defaults; schema stays `0.2.0`
 2. 0.3.0 management-science engine (see `ROADMAP.md`): DMAIC/SPC on process-version-aware
    evidence, CP-SAT and forecasting extras, remove the deprecated 0.1.0 API.
 3. Guard observation versions as well as process versions; model capability delegation.
-4. Persist the audit log through the same store pattern and anchor it externally.
+4. Label real reviewer cases for risk tiers and method selection and run the calibration
+   functions; ship a production `AnchorSink` (for example a WORM bucket or git) as an
+   optional adapter.
 
 ## Known limitations
-- Method selection rules and risk-tier thresholds are unvalidated defaults.
-- Audit log is in memory and not externally anchored (decisions can now be persisted).
+- Method selection rules and risk-tier thresholds are configurable and can be calibrated,
+  but the shipped defaults are still not empirically validated.
+- Audit anchoring is only as strong as the anchor store; only a JSON Lines anchor sink
+  ships. Audit and JSON stores assume a single writer.
 - JSON file store assumes one writer per decision (no locking).
 - Process-version matching is exact string equality; capability delegation is not modelled.
 - Technology-to-business is minimal: impact claims and options are authored by an analyst
   or agent; OrgX does not estimate business impact itself.
-- `frame` cannot read prose; an agent or analyst must produce the `DecisionBrief`.
-- Sufficiency checks are structural only.
+- OrgX does not read prose itself; intake needs a pluggable drafter, and grounding checks
+  are lexical (quotes and numbers must appear in the text), not semantic.
+- Evidence-quality checks use provenance metadata; they cannot judge whether evidence is
+  true or whether a claim follows from it.
 - Example uses synthetic data only.

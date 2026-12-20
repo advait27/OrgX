@@ -57,11 +57,11 @@ from orgx.domain.decision import (
 from orgx.domain.evidence import EvidenceRecord, Sensitivity
 from orgx.evidence.registry import sha256_json
 from orgx.governance.policy import ApprovalPolicy, derive_approval_requirements
-from orgx.governance.risk import RiskFactors, classify_risk_tier
+from orgx.governance.risk import RiskFactors, RiskPolicy, classify_risk_tier
 from orgx.methods.catalogue import get_method
 from orgx.methods.mcda import score_matrix, weighted_sum
 from orgx.methods.queueing import MMCResult
-from orgx.methods.selection import ProblemProfile, select_methods
+from orgx.methods.selection import ProblemProfile, SelectionWeights, select_methods
 from orgx.methods.sensitivity import weight_sensitivity
 
 _IMPL = "orgx"
@@ -214,9 +214,16 @@ def attach_evidence(
 
 
 # --------------------------------------------------------------------------- step 3
-def choose_method(decision: DecisionObject, profile: ProblemProfile) -> DecisionObject:
-    """Select the top-ranked method for ``profile`` and record its missing inputs."""
-    candidates = select_methods(profile)
+def choose_method(
+    decision: DecisionObject,
+    profile: ProblemProfile,
+    weights: SelectionWeights | None = None,
+) -> DecisionObject:
+    """Select the top-ranked method for ``profile`` and record its missing inputs.
+
+    ``weights`` overrides the default selection weights (see :class:`SelectionWeights`).
+    """
+    candidates = select_methods(profile, weights)
     if not candidates:
         raise ValueError("No catalogued method fits the problem profile.")
     best = candidates[0]
@@ -405,10 +412,17 @@ def recommend(
 
 # --------------------------------------------------------------------------- step 6
 def apply_governance(
-    decision: DecisionObject, factors: RiskFactors, policy: ApprovalPolicy | None = None
+    decision: DecisionObject,
+    factors: RiskFactors,
+    policy: ApprovalPolicy | None = None,
+    risk_policy: RiskPolicy | None = None,
 ) -> DecisionObject:
-    """Classify the risk tier and derive approval requirements."""
-    assessment = classify_risk_tier(factors)
+    """Classify the risk tier and derive approval requirements.
+
+    ``policy`` maps tiers to approving roles; ``risk_policy`` sets the thresholds and
+    factor tiers used to classify the decision (see :class:`RiskPolicy`).
+    """
+    assessment = classify_risk_tier(factors, policy=risk_policy)
     tiered = _update(decision, risk_tier=assessment.tier)
     reqs = derive_approval_requirements(tiered, policy)
     return _update(tiered, approval_requirements=reqs)

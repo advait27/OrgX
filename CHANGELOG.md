@@ -30,6 +30,20 @@ Versions follow SemVer; pre-1.0 minor versions may break APIs.
   `authorise_execution(..., at=...)` refuses blocking capability findings.
 - Decision record renders claims, the translation direction and executions with
   capability findings.
+- Configurable, validated rules (ADR-0010): `RiskPolicy` (thresholds, optional critical
+  threshold, tier per factor; `TierAssessment.policy_id`) and `SelectionWeights`, both
+  loadable from JSON; `classify_risk_tier(..., policy=)`, `apply_governance(...,
+  risk_policy=)`, `select_methods(profile, weights, catalogue)`, `choose_method(...,
+  weights)`. Defaults reproduce previous behaviour.
+- `orgx.evaluation.evaluate_risk_policy` / `evaluate_selection` with reviewer-labelled
+  cases, and author-written `REFERENCE_RISK_CASES` / `REFERENCE_SELECTION_CASES`.
+- Audit log persistence and anchoring: `AuditSink` (`InMemoryAuditSink`,
+  `JsonlAuditSink`), `AnchorSink` (`JsonlAnchorSink`), `AuditLog.anchor()`,
+  `AuditLog.check()`, `verify_against_anchors`, `AuditIntegrityError`.
+- Prose intake: `BriefDrafter` protocol, `draft_brief`, `frame_from_draft`,
+  `CallableBriefDrafter`, `StaticBriefDrafter`, `drafter_prompt` (no LLM dependency).
+- Evidence-quality checks: `check_evidence_quality`, `SufficiencyPolicy`,
+  `derivation_roots`; `assess_sufficiency(decision, policy, checks)` accepts custom checks.
 - Skill package with references, workflows, perspectives, scripts and templates.
 - Research: SLR protocol, seed related-work matrix, benchmark design, claims register,
   RDRs. Docs: architecture, ADR-0002..0008, audits. CI workflow, MkDocs config.
@@ -37,6 +51,10 @@ Versions follow SemVer; pre-1.0 minor versions may break APIs.
 ### Changed
 - Full Apache-2.0 licence text (the starter contained only the header); `NOTICE` added.
 - mypy strict now covers tests; coverage gate 85%.
+- `assess_sufficiency` now also runs the evidence-quality checks (warnings, except
+  `tainted-derivation`, which is blocking).
+- `AuditLog.append` normalises payloads to JSON-compatible values (tuples become lists,
+  datetimes ISO strings) so hashes survive storage.
 
 ### Deprecated
 - Top-level 0.1.0 API (`orgx.DecisionEngine`, `orgx.Organisation`, ...); removal in 0.3.0.

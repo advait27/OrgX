@@ -53,3 +53,55 @@ load through `orgx.persistence.MigrationRegistry`.
 evidence becomes a fact claim, `interpret` adds business-impact claims, and the same
 method, recommendation and governance steps follow. See
 `src/orgx/examples/checkout_latency.py`.
+
+## Configuring rules and checking them against your cases
+
+Risk thresholds and method-selection weights are configurable and validated. The defaults
+are unvalidated starting points; check your own policy against cases your reviewers have
+labelled.
+
+```python
+from orgx.evaluation import RiskCase, evaluate_risk_policy
+from orgx.governance import RiskFactors, RiskPolicy
+from orgx.domain import RiskTier
+
+policy = RiskPolicy.from_json_file("risk-policy.json")  # or RiskPolicy(...)
+cases = [
+    RiskCase(
+        case_id="vendor-lock-in",
+        factors=RiskFactors(reversibility="costly_to_reverse"),
+        expected_tier=RiskTier.HIGH,
+    )
+]
+report = evaluate_risk_policy(cases, policy)
+print(report.agreement, report.under_classified)  # under-classified = too few approvals
+```
+
+Pass the policy to `apply_governance(decision, factors, risk_policy=policy)`, and
+`SelectionWeights` to `choose_method(decision, profile, weights)`.
+
+## Persisting and anchoring the audit log
+
+```python
+from orgx.governance import AuditLog, JsonlAnchorSink, JsonlAuditSink
+
+log = AuditLog(
+    JsonlAuditSink("audit.jsonl"),
+    anchor_sink=JsonlAnchorSink("/mnt/auditor/anchors.jsonl"),
+)
+log.append(actor, "approval.granted", "rec-1", {"note": "ok"})
+log.anchor()  # publish the head hash somewhere the log writer cannot rewrite
+assert log.check().ok
+```
+
+## Starting from prose
+
+OrgX does not read prose itself. Plug in any drafter, for example your own LLM client:
+
+```python
+from orgx.workflows import CallableBriefDrafter, draft_brief, frame_from_draft
+
+drafter = CallableBriefDrafter(my_llm_call, name="my-model-2026-12")  # prompt -> JSON
+draft = draft_brief(text, drafter)
+decision = frame_from_draft(draft)  # ungrounded quotes/numbers and open questions -> gaps
+```

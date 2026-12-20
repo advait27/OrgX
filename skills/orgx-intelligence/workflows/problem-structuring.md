@@ -8,3 +8,8 @@
 6. Criteria with direction and weights from the decision owner.
 7. Build a `DecisionBrief` and call `orgx.workflows.frame(brief)`; read
    `information_gaps` back to the user, highest priority first.
+8. If you are starting from a leader's prose, wrap your drafting in a `BriefDrafter` and
+   call `orgx.workflows.draft_brief(text, drafter)` then `frame_from_draft(draft)`. Cite a
+   verbatim quote for every field you fill in, put anything not stated in `unresolved`,
+   and never invent numbers: ungrounded quotes and numbers become high-priority gaps,
+   and the brief stays flagged as unreviewed until a human reviewer is named.

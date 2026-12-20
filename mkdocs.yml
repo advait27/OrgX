@@ -29,6 +29,7 @@ nav:
       - ADR-0007 Naming: adr/0007-naming-and-distribution.md
       - ADR-0008 Asset integration: adr/0008-asset-integration-policy.md
       - ADR-0009 Decision store and migrations: adr/0009-decision-store-and-migrations.md
+      - ADR-0010 Rules, audit anchoring, intake, evidence quality: adr/0010-configurable-rules-anchored-audit-intake-quality.md
   - Audits:
       - Starter kit audit: audit/starter-kit-audit.md
       - Existing assets review: audit/existing-assets-review.md
