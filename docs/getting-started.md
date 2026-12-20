@@ -40,7 +40,7 @@ recommendation, governance and technical requirements, is in
 from orgx.persistence import JsonFileDecisionStore
 
 store = JsonFileDecisionStore("decisions")
-store.save(decision)                       # appends; stored revisions never change
+store.save(decision)  # appends; stored revisions never change
 latest = store.load(decision.decision_id)  # or store.load(id, revision=1)
 ```
 
